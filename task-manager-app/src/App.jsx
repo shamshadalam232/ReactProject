@@ -1,0 +1,32 @@
+import React, { useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import MainLayout from './layout/MainLayout'
+import Dashboard from './pages/Dashboard'
+import Alltasks from './pages/Alltasks'
+import MyTask from './pages/MyTask'
+import Setting from './pages/Setting'
+import AddTask from './pages/AddTask'
+
+export default function App() {
+
+  const [isOpen, setisOpen] = useState(false)
+
+  const [task, settask] = useState([])
+
+  console.log(task)
+  return (
+    <>
+    {isOpen && <AddTask isOpen={isOpen} setisOpen={setisOpen} settask={settask}/>}
+    <Routes>
+      <Route path='/' element={<MainLayout />}>
+
+      <Route index element={<Dashboard isOpen={isOpen} setisOpen={setisOpen} />} />
+      <Route path='alltask' element={<Alltasks isOpen={isOpen} setisOpen={setisOpen}/>} />
+      <Route path='mytask' element={<MyTask isOpen={isOpen} setisOpen={setisOpen}/>} />
+      <Route path='setting' element={<Setting />} />
+
+      </Route>
+    </Routes>
+    </>
+  )
+}
