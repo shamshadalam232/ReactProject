@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { X, CalendarDays, Plus } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { X, CalendarDays, Plus, FaceExpressionlessIcon } from "lucide-react";
 
-export default function AddTask({setisOpen, settask}) {
+export default function AddTask({setisOpen, settask, edit, setedit}) {
 
     const [form, setform] = useState({
       title:"",
@@ -13,7 +13,7 @@ export default function AddTask({setisOpen, settask}) {
 
     const [error, seterror] = useState({})
 
-    
+    console.log(error)
 
     console.log(form)
 
@@ -24,6 +24,12 @@ export default function AddTask({setisOpen, settask}) {
           ...prev,
           [name]:value
         })) 
+
+        seterror((prev)  => {
+          const updated = {...prev};
+          delete updated[name]
+          return updated
+        })
     }
 
     const onSubmit = (e) => {
@@ -32,16 +38,20 @@ export default function AddTask({setisOpen, settask}) {
       const newError = {}
 
       if(form.title.trim()  === ""){
-         newError.title = "Title is required"
+         newError.title = "Task title is required"
       } 
        if (form.description.trim().length < 10){
          newError.description = "Description must be at least 10 characters"
       } 
+
+      if(form.date === ""){
+        newError.date = "Due date is required"
+      }
        if (form.priority === ""){
-         newError.priority = "priority is empty"
+         newError.priority = "Please select a priority"
       } 
        if(form.status === ""){
-         newError.status = "status is empty"
+         newError.status = "Please select a status"
       }
 
       seterror(newError)
@@ -49,10 +59,22 @@ export default function AddTask({setisOpen, settask}) {
       if (Object.keys(newError).length >  0){
          return ;
       } else {
-      settask((prev) => {
+        if(edit === null){
+            settask((prev) => {
         return [...prev,
         form]
       })
+        } else {
+          settask((prev) => {
+            return prev.map((elem, index) => {
+              if(index === edit.index){
+                return form
+              }
+              return elem
+            })
+          })
+        }
+      
 
       setform({
         title:"",
@@ -63,6 +85,12 @@ export default function AddTask({setisOpen, settask}) {
       })
       }
     }
+
+    useEffect(() => {
+      if(edit){
+        setform(edit.elem)
+      }
+    },[edit])
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -101,6 +129,7 @@ export default function AddTask({setisOpen, settask}) {
               name="title"
               value={form.title}
             />
+            {error.title && <p className="text-red-700">{error.title}</p>}
           </div>
 
           {/* Description */}
@@ -116,6 +145,7 @@ export default function AddTask({setisOpen, settask}) {
               value={form.description}
               onChange={onChange}
             ></textarea>
+            {error.description && <p className="text-red-600">{error.description}</p>}
           </div>
 
           {/* Date */}
@@ -131,6 +161,7 @@ export default function AddTask({setisOpen, settask}) {
                 value={form.date}
                 onChange={onChange}
               />
+              {error.date && <p className="text-red-600">{error.date}</p>}
               {/* <CalendarDays
                 size={18}
                 className="absolute right-4 top-3 text-slate-400"
@@ -146,11 +177,12 @@ export default function AddTask({setisOpen, settask}) {
                 Priority
               </label>
               <select name="priority" value={form.priority} onChange={onChange} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-violet-500">
-                <option value="">Select Priority</option>
+                <option value="All priority">Select Priority</option>
                 <option value="high">High</option>
                 <option value="medium" >Medium</option>
                 <option value="low">Low</option>
               </select>
+              {error.priority && <p className="text-red-600">{error.priority}</p>}
             </div>
 
             <div>
@@ -158,11 +190,12 @@ export default function AddTask({setisOpen, settask}) {
                 Status
               </label>
               <select name="status" onChange={onChange} value={form.status} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-violet-500">
-                <option value="">Select Status</option>
-                <option value="pending">Pending</option>
-                <option value="inprogress">In Progress</option>
-                <option value="completed">Completed</option>
+                <option value="All status">Select Status</option>
+                <option value="Pending">Pending</option>
+                <option value="In progress">In Progress</option>
+                <option value="Completed">Completed</option>
               </select>
+              {error.status && <p className="text-red-600">{error.status}</p>}
             </div>
 
           </div>
@@ -171,6 +204,7 @@ export default function AddTask({setisOpen, settask}) {
           <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
 
             <button
+              onClick={() => setisOpen(FaceExpressionlessIcon)}
               type="button"
               className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
             >

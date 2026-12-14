@@ -1,7 +1,64 @@
 
-import React from 'react'
+import React, { useState } from 'react'
 
-export default function AllTasks() {
+export default function AllTasks({task, setedit, edit, setisOpen}) {
+
+  const [search, setsearch] = useState('')
+
+  const [status, setstatus] = useState('All status')
+
+  const [priority, setpriority] = useState('All priority')
+
+  const [sort, setsort] = useState('')
+
+  console.log(search)
+
+  const filterSearch = task.filter((elem, index) => {
+    return elem.title.toLowerCase().includes(search.toLowerCase())
+  })
+
+  const filterStatus = filterSearch.filter((elem) => {
+     if(status === 'All status'){
+      return true
+     }
+
+     return elem.status === status
+  })
+
+   const filterPriority = filterStatus.filter((elem) => {
+     if(priority === 'All priority'){
+      return true
+     }
+
+     return elem.priority === priority
+  })
+
+  const sortApply = [...filterPriority].sort((a,b) => {
+    if(sort === "newest first"){
+      return new Date(b.date) - new Date(a.date)
+    }
+
+    if(sort === "oldest first"){
+      return new Date(a.date) - new Date(b.date)
+    }
+  }) 
+
+  const taskPending = task.filter((elem, index) => {
+    return elem.status === "Pending";
+  });
+
+  const taskProgress = task.filter((elem, index) => {
+    return elem.status === "In progress";
+  });
+
+  const taskCompleted = task.filter((elem, index) => {
+    return elem.status === "Completed";
+  });
+
+  const onChange = (e) => {
+    setsearch(e.target.value)
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 p-8">
 
@@ -26,22 +83,22 @@ export default function AllTasks() {
 
         <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
           <p className="text-sm text-slate-500">Total Tasks</p>
-          <h2 className="text-3xl font-bold text-slate-800 mt-2">24</h2>
+          <h2 className="text-3xl font-bold text-slate-800 mt-2">{task.length}</h2>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
           <p className="text-sm text-slate-500">Completed</p>
-          <h2 className="text-3xl font-bold text-green-600 mt-2">12</h2>
+          <h2 className="text-3xl font-bold text-green-600 mt-2">{taskCompleted.length}</h2>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
           <p className="text-sm text-slate-500">In Progress</p>
-          <h2 className="text-3xl font-bold text-blue-600 mt-2">8</h2>
+          <h2 className="text-3xl font-bold text-blue-600 mt-2">{taskProgress.length}</h2>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
           <p className="text-sm text-slate-500">Pending</p>
-          <h2 className="text-3xl font-bold text-orange-500 mt-2">4</h2>
+          <h2 className="text-3xl font-bold text-orange-500 mt-2">{taskPending.length}</h2>
         </div>
 
       </div>
@@ -55,26 +112,27 @@ export default function AllTasks() {
             type="text"
             placeholder="Search tasks..."
             className="flex-1 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 transition"
+            onChange={onChange}
           />
 
-          <select className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
-            <option>All Status</option>
-            <option>Pending</option>
-            <option>In Progress</option>
-            <option>Completed</option>
+          <select value={status} onChange={(e) => setstatus(e.target.value)} className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
+            <option value='All status'>All Status</option>
+            <option value='Pending'>Pending</option>
+            <option value='In progress'>In Progress</option>
+            <option value='Completed'>Completed</option>
           </select>
 
-          <select className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
-            <option>All Priority</option>
-            <option>High</option>
-            <option>Medium</option>
-            <option>Low</option>
+          <select value={priority} onChange={(e) => setpriority(e.target.value)} className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
+            <option value="All priority">All Priority</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
           </select>
 
-          <select className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
+          <select value={sort} onChange={(e) => setsort(e.target.value)} className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
             <option>Sort By</option>
-            <option>Newest First</option>
-            <option>Oldest First</option>
+            <option value="newest first">Newest First</option>
+            <option value="oldest first">Oldest First</option>
           </select>
 
         </div>
@@ -109,74 +167,30 @@ export default function AllTasks() {
             </thead>
 
             <tbody className="divide-y divide-slate-100">
-
-              <tr className="hover:bg-slate-50 transition">
+              {sortApply.map((elem, index) => { 
+                   return <tr key={index} className="hover:bg-slate-50 transition">
                 <td className="px-6 py-5">
-                  <h3 className="font-semibold text-slate-800">Complete React Project</h3>
-                  <p className="text-xs text-slate-500 mt-1">Frontend Development</p>
+                  <h3 className="font-semibold text-slate-800">{elem.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1">{elem.description}</p>
                 </td>
-                <td className="px-6 py-5 text-sm text-slate-600">15 Dec 2026</td>
+                <td className="px-6 py-5 text-sm text-slate-600">{elem.date}</td>
                 <td className="px-6 py-5">
-                  <span className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-semibold">High</span>
-                </td>
-                <td className="px-6 py-5">
-                  <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">In Progress</span>
+                  <span className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-semibold">{elem.priority}</span>
                 </td>
                 <td className="px-6 py-5">
+                  <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">{elem.status}</span>
+                </td>
+                <td onClick={() => {setedit({
+                  elem:elem,
+                  index:index
+                })
+                setisOpen(true)}}  className="px-6 py-5">
                   <button className="text-violet-600 hover:text-violet-800 font-semibold text-sm">Edit</button>
                 </td>
               </tr>
+              })}
+                
 
-              <tr className="hover:bg-slate-50 transition">
-                <td className="px-6 py-5">
-                  <h3 className="font-semibold text-slate-800">Learn Tailwind CSS</h3>
-                  <p className="text-xs text-slate-500 mt-1">Learning</p>
-                </td>
-                <td className="px-6 py-5 text-sm text-slate-600">13 Dec 2026</td>
-                <td className="px-6 py-5">
-                  <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold">Medium</span>
-                </td>
-                <td className="px-6 py-5">
-                  <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">Completed</span>
-                </td>
-                <td className="px-6 py-5">
-                  <button className="text-violet-600 hover:text-violet-800 font-semibold text-sm">Edit</button>
-                </td>
-              </tr>
-
-              <tr className="hover:bg-slate-50 transition">
-                <td className="px-6 py-5">
-                  <h3 className="font-semibold text-slate-800">Build Task Dashboard</h3>
-                  <p className="text-xs text-slate-500 mt-1">Personal Project</p>
-                </td>
-                <td className="px-6 py-5 text-sm text-slate-600">18 Dec 2026</td>
-                <td className="px-6 py-5">
-                  <span className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-semibold">High</span>
-                </td>
-                <td className="px-6 py-5">
-                  <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-semibold">Pending</span>
-                </td>
-                <td className="px-6 py-5">
-                  <button className="text-violet-600 hover:text-violet-800 font-semibold text-sm">Edit</button>
-                </td>
-              </tr>
-
-              <tr className="hover:bg-slate-50 transition">
-                <td className="px-6 py-5">
-                  <h3 className="font-semibold text-slate-800">Practice JavaScript</h3>
-                  <p className="text-xs text-slate-500 mt-1">Programming</p>
-                </td>
-                <td className="px-6 py-5 text-sm text-slate-600">20 Dec 2026</td>
-                <td className="px-6 py-5">
-                  <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">Low</span>
-                </td>
-                <td className="px-6 py-5">
-                  <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">In Progress</span>
-                </td>
-                <td className="px-6 py-5">
-                  <button className="text-violet-600 hover:text-violet-800 font-semibold text-sm">Edit</button>
-                </td>
-              </tr>
 
             </tbody>
           </table>

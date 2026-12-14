@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import MainLayout from './layout/MainLayout'
 import Dashboard from './pages/Dashboard'
@@ -11,18 +11,27 @@ export default function App() {
 
   const [isOpen, setisOpen] = useState(false)
 
-  const [task, settask] = useState([])
+  const [task, settask] = useState(() => {
+    const data = localStorage.getItem("task")
+    return JSON.parse(data) ?? []
+  })
+
+  useEffect(() => {
+    localStorage.setItem("task", JSON.stringify(task))
+  }, [task])
+
+  const [edit, setedit] = useState(null)
 
   console.log(task)
   return (
     <>
-    {isOpen && <AddTask isOpen={isOpen} setisOpen={setisOpen} settask={settask}/>}
+    {isOpen && <AddTask isOpen={isOpen} setisOpen={setisOpen} settask={settask} edit={edit} setedit={setedit}/>}
     <Routes>
       <Route path='/' element={<MainLayout />}>
 
-      <Route index element={<Dashboard isOpen={isOpen} setisOpen={setisOpen} />} />
-      <Route path='alltask' element={<Alltasks isOpen={isOpen} setisOpen={setisOpen}/>} />
-      <Route path='mytask' element={<MyTask isOpen={isOpen} setisOpen={setisOpen}/>} />
+      <Route index element={<Dashboard isOpen={isOpen} setisOpen={setisOpen} task={task} />} />
+      <Route path='alltask' element={<Alltasks isOpen={isOpen} setisOpen={setisOpen} task={task} edit={edit} setedit={setedit} />} />
+      <Route path='mytask' element={<MyTask isOpen={isOpen} setisOpen={setisOpen} task={task}/>} />
       <Route path='setting' element={<Setting />} />
 
       </Route>

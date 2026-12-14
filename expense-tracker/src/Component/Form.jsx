@@ -2,11 +2,14 @@ import { Plus } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
 export default function Form({ settransaction, edit, setedit }) {
+  
   const [formData, setFormData] = useState({
     title: "",
     amount: "",
     type: "",
   });
+
+  
 
   console.log(formData);
 

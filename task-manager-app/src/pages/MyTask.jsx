@@ -1,7 +1,18 @@
 
 import React from 'react'
 
-export default function MyTask() {
+export default function MyTask({task}) {
+
+  const taskProgress = task.filter((elem, index) => {
+    return elem.status === "In progress";
+  });
+
+  const taskCompleted = task.filter((elem, index) => {
+    return elem.status === "Completed";
+  });
+
+  const taskPending = task.length - taskCompleted.length
+
   return (
     <div className="min-h-screen bg-slate-50 p-8">
 
@@ -26,19 +37,19 @@ export default function MyTask() {
 
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
           <p className="text-sm text-slate-500">My Total Tasks</p>
-          <h2 className="text-3xl font-bold text-slate-800 mt-3">12</h2>
+          <h2 className="text-3xl font-bold text-slate-800 mt-3">{task.length}</h2>
           <p className="text-sm text-violet-600 mt-2">Assigned to me</p>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
           <p className="text-sm text-slate-500">Completed Tasks</p>
-          <h2 className="text-3xl font-bold text-green-600 mt-3">6</h2>
+          <h2 className="text-3xl font-bold text-green-600 mt-3">{taskCompleted.length}</h2>
           <p className="text-sm text-green-600 mt-2">Successfully finished</p>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
           <p className="text-sm text-slate-500">Remaining Tasks</p>
-          <h2 className="text-3xl font-bold text-orange-500 mt-3">6</h2>
+          <h2 className="text-3xl font-bold text-orange-500 mt-3">{taskPending}</h2>
           <p className="text-sm text-orange-500 mt-2">Still to complete</p>
         </div>
 
