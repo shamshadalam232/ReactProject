@@ -21,11 +21,11 @@ export default function Dashboard({ setisOpen, task }) {
   console.log(taskPending);
 
   return (
-    <div className="min-h-screen bg-slate-50 p-8">
+    <div className="min-h-screen dark:text-white dark:bg-slate-800 bg-slate-50 p-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-slate-800">Dashboard</h1>
+          <h1 className="text-3xl font-bold text-slate-800   dark:text-white">Dashboard</h1>
           <p className="text-slate-500 mt-2">
             Welcome back! Here's your task overview.
           </p>

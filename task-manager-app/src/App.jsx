@@ -18,18 +18,26 @@ export default function App() {
 
   const [edit, setedit] = useState(null)
 
-  const [theme, settheme] = useState("light")
+  const [theme, settheme] = useState( () => {
+    const data = localStorage.getItem("theme")
+    return JSON.parse(data) 
+  }
+  )
 
    useEffect(() => {
     localStorage.setItem("task", JSON.stringify(task))
   }, [task])
+
+  useEffect(() => {
+    localStorage.setItem("theme", JSON.stringify(theme))
+  },[theme])
 
   console.log(task)
 
   useEffect(() => {
 
     console.log("Current Theme:", theme);
-    
+
   if (theme === "dark") {
     document.documentElement.classList.add("dark");
   } else {
