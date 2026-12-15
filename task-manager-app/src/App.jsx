@@ -16,13 +16,28 @@ export default function App() {
     return JSON.parse(data) ?? []
   })
 
-  useEffect(() => {
+  const [edit, setedit] = useState(null)
+
+  const [theme, settheme] = useState("light")
+
+   useEffect(() => {
     localStorage.setItem("task", JSON.stringify(task))
   }, [task])
 
-  const [edit, setedit] = useState(null)
-
   console.log(task)
+
+  useEffect(() => {
+
+    console.log("Current Theme:", theme);
+    
+  if (theme === "dark") {
+    document.documentElement.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+  }
+}, [theme]);
+
+
   return (
     <>
     {isOpen && <AddTask isOpen={isOpen} setisOpen={setisOpen} settask={settask} edit={edit} setedit={setedit}/>}
@@ -32,7 +47,7 @@ export default function App() {
       <Route index element={<Dashboard isOpen={isOpen} setisOpen={setisOpen} task={task} />} />
       <Route path='alltask' element={<Alltasks isOpen={isOpen} setisOpen={setisOpen} task={task} edit={edit} setedit={setedit} />} />
       <Route path='mytask' element={<MyTask isOpen={isOpen} setisOpen={setisOpen} task={task}/>} />
-      <Route path='setting' element={<Setting />} />
+      <Route path='setting' element={<Setting settheme={settheme}/>} />
 
       </Route>
     </Routes>

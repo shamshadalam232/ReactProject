@@ -1,13 +1,12 @@
-
 import React from 'react'
 
-export default function Setting() {
+export default function Setting({settheme}) {
   return (
-    <div className="min-h-screen bg-slate-50 p-8">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-8">
 
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-800">
+        <h1 className="text-3xl font-bold text-slate-800 dark:text-white">
           Settings
         </h1>
         <p className="text-slate-500 mt-2">
@@ -16,7 +15,7 @@ export default function Setting() {
       </div>
 
       {/* Profile Section */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm mb-6">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm mb-6">
 
         <h2 className="text-xl font-bold text-slate-800 mb-6">
           Profile Information
@@ -106,6 +105,95 @@ export default function Setting() {
         </h2>
 
         <div className="space-y-6">
+
+          {/* Theme Settings */}
+          <div>
+            <h3 className="font-semibold text-slate-800">
+              Appearance Theme
+            </h3>
+            <p className="text-sm text-slate-500 mt-1">
+              Customize how TaskFlow looks on your device.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
+
+              {/* Light Theme */}
+              <label className="border-2 border-violet-500 rounded-xl p-4 cursor-pointer hover:bg-violet-50 transition">
+                <input
+                  type="radio"
+                  name="theme"
+                  value="light"
+                  defaultChecked
+                  className="accent-violet-600"
+                  onChange={(e) => settheme(e.target.value)}
+                />
+
+                <div className="mt-3">
+                  <div className="h-16 rounded-lg bg-slate-100 border border-slate-200 p-2">
+                    <div className="h-2 w-1/2 bg-slate-300 rounded"></div>
+                    <div className="h-7 bg-white rounded mt-2"></div>
+                  </div>
+                  <h4 className="font-semibold text-slate-800 mt-3">
+                    Light Mode
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Clean and bright appearance.
+                  </p>
+                </div>
+              </label>
+
+              {/* Dark Theme */}
+              <label className="border border-slate-200 rounded-xl p-4 cursor-pointer hover:border-violet-500 transition">
+                <input
+                  type="radio"
+                  name="theme"
+                  value="dark"
+                  className="accent-violet-600"
+                  onChange={(e) => settheme(e.target.value)}
+                />
+
+                <div className="mt-3">
+                  <div className="h-16 rounded-lg bg-slate-900 border border-slate-700 p-2">
+                    <div className="h-2 w-1/2 bg-slate-600 rounded"></div>
+                    <div className="h-7 bg-slate-700 rounded mt-2"></div>
+                  </div>
+                  <h4 className="font-semibold text-slate-800 mt-3">
+                    Dark Mode
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Comfortable dark appearance.
+                  </p>
+                </div>
+              </label>
+
+              {/* System Theme */}
+              <label className="border border-slate-200 rounded-xl p-4 cursor-pointer hover:border-violet-500 transition">
+                <input
+                  type="radio"
+                  name="theme"
+                  value="system"
+                  className="accent-violet-600"
+                  onChange={(e) => settheme(e.target.value)}
+                />
+
+                <div className="mt-3">
+                  <div className="h-16 rounded-lg bg-gradient-to-r from-slate-100 to-slate-900 border border-slate-200 p-2">
+                    <div className="h-2 w-1/2 bg-violet-400 rounded"></div>
+                    <div className="h-7 bg-white/70 rounded mt-2"></div>
+                  </div>
+                  <h4 className="font-semibold text-slate-800 mt-3">
+                    System Default
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Follow your device theme.
+                  </p>
+                </div>
+              </label>
+
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100"></div>
 
           <div className="flex justify-between items-center gap-4">
             <div>

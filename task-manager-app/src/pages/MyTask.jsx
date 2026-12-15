@@ -1,7 +1,38 @@
 
-import React from 'react'
+import React, { useState } from 'react'
 
 export default function MyTask({task}) {
+
+  const [search, setsearch] = useState('')
+
+  const [status, setstatus] = useState('All status')
+
+  const [priority, setpriority] = useState('All priority')
+
+  const searchFilter = task.filter((elem, index) => {
+    return elem.title.toLowerCase().includes(search.toLowerCase())
+  })
+
+  const statusFilter = searchFilter.filter((elem, index) => {
+    if(status === "All status"){
+      return true
+    }
+
+    return elem.status === status
+  })
+
+  const priorityFilter = statusFilter.filter((elem, index) => {
+    if(priority === "All priority"){
+      return true
+    }
+
+    return elem.priority === priority
+
+  })
+
+  console.log(statusFilter)
+
+  console.log(searchFilter)
 
   const taskProgress = task.filter((elem, index) => {
     return elem.status === "In progress";
@@ -12,6 +43,10 @@ export default function MyTask({task}) {
   });
 
   const taskPending = task.length - taskCompleted.length
+
+  const completedPercentage = Math.round(
+    (taskCompleted.length / task.length) * 100,
+  );
 
   return (
     <div className="min-h-screen bg-slate-50 p-8">
@@ -69,16 +104,16 @@ export default function MyTask({task}) {
           </div>
 
           <span className="text-xl font-bold text-violet-600">
-            50%
+            {completedPercentage}%
           </span>
         </div>
 
         <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-          <div className="w-1/2 h-full bg-violet-600 rounded-full"></div>
+          <div style={{ width: `${completedPercentage}%` }} className="h-full bg-violet-600 rounded-full"></div>
         </div>
 
         <p className="text-sm text-slate-500 mt-3">
-          You have completed 6 out of 12 tasks. Keep going!
+          You have completed {taskCompleted.length} out of {task.length} tasks. Keep going!
         </p>
 
       </div>
@@ -92,20 +127,21 @@ export default function MyTask({task}) {
             type="text"
             placeholder="Search my tasks..."
             className="flex-1 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 transition"
+            onChange={(e) => setsearch(e.target.value)}
           />
 
-          <select className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
-            <option>All Status</option>
-            <option>Pending</option>
-            <option>In Progress</option>
-            <option>Completed</option>
+          <select onChange={(e) => setstatus(e.target.value)} className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
+            <option value='All status'>All Status</option>
+            <option value='Pending'>Pending</option>
+            <option value='In progress'>In Progress</option>
+            <option value='Completed'>Completed</option>
           </select>
 
-          <select className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
-            <option>All Priority</option>
-            <option>High</option>
-            <option>Medium</option>
-            <option>Low</option>
+          <select onClick={(e) => setpriority(e.target.value)} className="border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-violet-500 text-slate-600">
+            <option value='All priority'>All Priority</option>
+            <option value='high'>High</option>
+            <option value='medium'>Medium</option>
+            <option value='low'>Low</option>
           </select>
 
         </div>
@@ -140,29 +176,30 @@ export default function MyTask({task}) {
             <tbody className="divide-y divide-slate-100">
 
               {/* Task 1 */}
-              <tr className="hover:bg-slate-50 transition">
+              {priorityFilter.map((elem,index) => {
+                return  <tr key={index} className="hover:bg-slate-50 transition">
                 <td className="px-6 py-5">
                   <h3 className="font-semibold text-slate-800">
-                    Complete React Project
+                    {elem.title}
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
-                    Frontend Development
+                    {elem.description}
                   </p>
                 </td>
 
                 <td className="px-6 py-5 text-sm text-slate-600">
-                  15 Dec 2026
+                  {elem.date}
                 </td>
 
                 <td className="px-6 py-5">
                   <span className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-semibold">
-                    High
+                    {elem.priority}
                   </span>
                 </td>
 
                 <td className="px-6 py-5">
                   <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">
-                    In Progress
+                    {elem.status}
                   </span>
                 </td>
 
@@ -173,74 +210,8 @@ export default function MyTask({task}) {
                 </td>
               </tr>
 
-              {/* Task 2 */}
-              <tr className="hover:bg-slate-50 transition">
-                <td className="px-6 py-5">
-                  <h3 className="font-semibold text-slate-800">
-                    Learn Tailwind CSS
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Learning
-                  </p>
-                </td>
-
-                <td className="px-6 py-5 text-sm text-slate-600">
-                  13 Dec 2026
-                </td>
-
-                <td className="px-6 py-5">
-                  <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold">
-                    Medium
-                  </span>
-                </td>
-
-                <td className="px-6 py-5">
-                  <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
-                    Completed
-                  </span>
-                </td>
-
-                <td className="px-6 py-5">
-                  <button className="text-violet-600 hover:text-violet-800 font-semibold text-sm">
-                    View
-                  </button>
-                </td>
-              </tr>
-
-              {/* Task 3 */}
-              <tr className="hover:bg-slate-50 transition">
-                <td className="px-6 py-5">
-                  <h3 className="font-semibold text-slate-800">
-                    Practice JavaScript
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Programming
-                  </p>
-                </td>
-
-                <td className="px-6 py-5 text-sm text-slate-600">
-                  20 Dec 2026
-                </td>
-
-                <td className="px-6 py-5">
-                  <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
-                    Low
-                  </span>
-                </td>
-
-                <td className="px-6 py-5">
-                  <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-semibold">
-                    Pending
-                  </span>
-                </td>
-
-                <td className="px-6 py-5">
-                  <button className="text-violet-600 hover:text-violet-800 font-semibold text-sm">
-                    View
-                  </button>
-                </td>
-              </tr>
-
+              })}
+             
             </tbody>
           </table>
 
